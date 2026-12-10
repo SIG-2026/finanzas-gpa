@@ -1,0 +1,2 @@
+# Usado por Azure App Service (Oryx) al desplegar: instala la librería y la API.
+.[api]

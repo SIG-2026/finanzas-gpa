@@ -1,0 +1,63 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.2/schema.json",
+  "schema_version": "v2.2",
+  "name_for_human": "Finanzas GPA",
+  "namespace": "finanzasgpa",
+  "description_for_human": "Registra gastos, revisa alertas de endeudamiento y obtén un plan de ahorro.",
+  "description_for_model": "API de finanzas personales en pesos colombianos (COP). Úsala para registrar gastos/ingresos, consultar resúmenes mensuales, diagnosticar sobreendeudamiento, comparar estrategias de pago de deudas, ver alertas y obtener un plan de ahorro e inversión diversificado educativo.",
+  "logo_url": "{{API_URL}}/iconos/icono-192.png",
+  "legal_info_url": "{{API_URL}}/",
+  "privacy_policy_url": "{{API_URL}}/",
+  "functions": [
+    {
+      "name": "interpretarMovimiento",
+      "description": "Interpreta una frase de gasto o ingreso y devuelve monto, tipo, categoría y fecha SIN guardar. Úsala antes de registrar para confirmar con el usuario."
+    },
+    {
+      "name": "registrarMovimiento",
+      "description": "Guarda un gasto o ingreso. Recibe la frase en 'texto' y opcionalmente campos corregidos. Devuelve alertas activas.",
+      "capabilities": {
+        "confirmation": {
+          "type": "AdaptiveCard",
+          "title": "Registrar movimiento",
+          "body": "¿Registro este movimiento?\n\n* **Frase**: {{function.parameters.texto}}\n* **Monto**: {{function.parameters.monto}}\n* **Categoría**: {{function.parameters.categoria}}"
+        }
+      }
+    },
+    { "name": "listarMovimientos", "description": "Lista los movimientos de un mes (AAAA-MM) o los más recientes." },
+    {
+      "name": "eliminarMovimiento",
+      "description": "Elimina un movimiento por id (pedir confirmación).",
+      "capabilities": { "confirmation": { "type": "AdaptiveCard", "title": "Eliminar movimiento", "body": "¿Eliminar el movimiento {{function.parameters.movimiento_id}}?" } }
+    },
+    { "name": "obtenerResumen", "description": "Resumen de un mes: ingresos, gastos, balance, tasa de ahorro y gasto por categoría frente al presupuesto." },
+    { "name": "diagnosticarEndeudamiento", "description": "Semáforo de sobreendeudamiento: razón cuota/ingreso, deuda de consumo, fondo de emergencia y alertas." },
+    { "name": "compararEstrategiasDeuda", "description": "Simula el pago de deudas con método avalancha vs bola de nieve, con un pago extra mensual opcional." },
+    { "name": "obtenerAlertas", "description": "Alertas financieras activas ordenadas por gravedad." },
+    { "name": "obtenerPlanAhorro", "description": "Plan de ahorro por pasos y portafolio diversificado ilustrativo según el perfil de riesgo. Incluye aviso legal que debe mostrarse." },
+    { "name": "obtenerPerfil", "description": "Ingreso mensual, ahorro disponible y perfil de riesgo del usuario." },
+    { "name": "actualizarPerfil", "description": "Actualiza ingreso mensual neto, ahorro disponible o perfil de riesgo (conservador, moderado, arriesgado)." },
+    { "name": "listarPresupuestos", "description": "Presupuestos mensuales por categoría." },
+    { "name": "fijarPresupuesto", "description": "Fija el tope mensual de una categoría (0 lo elimina)." },
+    { "name": "listarCategorias", "description": "Categorías de gasto e ingreso disponibles." },
+    { "name": "listarDeudas", "description": "Lista las deudas registradas." },
+    { "name": "registrarDeuda", "description": "Registra una deuda con saldo, cuota mensual y tasa efectiva anual." },
+    { "name": "actualizarDeuda", "description": "Actualiza saldo, cuota o tasa de una deuda." },
+    { "name": "listarMetas", "description": "Metas de ahorro con progreso y ahorro mensual necesario." },
+    { "name": "crearMeta", "description": "Crea una meta de ahorro con valor y fecha límite opcional." },
+    { "name": "abonarMeta", "description": "Suma (o resta) dinero ahorrado a una meta." }
+  ],
+  "runtimes": [
+    {
+      "type": "OpenApi",
+      "auth": { "type": "OAuthPluginVault", "reference_id": "{{OAUTH_REFERENCE_ID}}" },
+      "spec": { "url": "openapi.yaml" },
+      "run_for_functions": [
+        "interpretarMovimiento", "registrarMovimiento", "listarMovimientos", "eliminarMovimiento", "obtenerResumen",
+        "diagnosticarEndeudamiento", "compararEstrategiasDeuda", "obtenerAlertas", "obtenerPlanAhorro", "obtenerPerfil",
+        "actualizarPerfil", "listarPresupuestos", "fijarPresupuesto", "listarCategorias", "listarDeudas", "registrarDeuda",
+        "actualizarDeuda", "listarMetas", "crearMeta", "abonarMeta"
+      ]
+    }
+  ]
+}

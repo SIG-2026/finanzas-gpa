@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Finanzas GPA</title>
+  <meta name="theme-color" content="#0f4a96">
+  <meta name="description" content="Control de gastos, alertas de endeudamiento y plan de ahorro">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="/iconos/icono-192.png">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Finanzas GPA</h1>
+    <div class="usuario"><span id="nombre-usuario"></span>
+      <button id="btn-salir" class="enlace" hidden>Salir</button></div>
+  </header>
+
+  <section id="pantalla-login" class="login" hidden>
+    <p>Inicia sesión con tu cuenta de Microsoft 365 para ver tus finanzas en cualquier dispositivo.</p>
+    <button id="btn-entrar" class="primario">Iniciar sesión</button>
+  </section>
+
+  <main id="app" hidden>
+    <!-- INICIO -->
+    <section id="vista-inicio" class="vista activa">
+      <div class="mes"><button class="enlace" data-mes="-1" aria-label="Mes anterior">‹</button>
+        <strong id="mes-actual"></strong>
+        <button class="enlace" data-mes="1" aria-label="Mes siguiente">›</button></div>
+      <div id="semaforo" class="tarjeta semaforo"></div>
+      <div class="kpis">
+        <div class="kpi"><span>Ingresos</span><strong id="kpi-ingresos">—</strong></div>
+        <div class="kpi"><span>Gastos</span><strong id="kpi-gastos">—</strong></div>
+        <div class="kpi"><span>Balance</span><strong id="kpi-balance">—</strong></div>
+      </div>
+      <div class="tarjeta"><h2>Alertas</h2><ul id="lista-alertas" class="alertas"></ul></div>
+      <div class="tarjeta">
+        <h2>Gasto por categoría</h2>
+        <p class="nota">Barra = gastado en el mes · línea vertical = presupuesto</p>
+        <div id="grafico-categorias" class="barras"></div>
+        <details><summary>Fijar presupuesto mensual</summary>
+          <form id="form-presupuesto" class="fila">
+            <select name="categoria" id="sel-presupuesto"></select>
+            <input name="monto_mensual" inputmode="numeric" placeholder="Tope en COP" required>
+            <button class="secundario">Guardar</button>
+          </form></details>
+      </div>
+    </section>
+
+    <!-- REGISTRAR -->
+    <section id="vista-registrar" class="vista">
+      <div class="tarjeta">
+        <h2>Registrar con una frase</h2>
+        <form id="form-texto">
+          <input name="texto" id="txt-frase" placeholder="Ej: 45 mil en mercado ayer" autocomplete="off" required>
+          <button class="primario">Interpretar</button>
+        </form>
+        <div id="vista-previa" class="previa" hidden></div>
+      </div>
+      <details class="tarjeta"><summary>Formulario detallado</summary>
+        <form id="form-movimiento" class="rejilla">
+          <label>Tipo<select name="tipo" id="sel-tipo"><option value="gasto">Gasto</option><option value="ingreso">Ingreso</option></select></label>
+          <label>Valor (COP)<input name="monto" inputmode="numeric" required></label>
+          <label>Categoría<select name="categoria" id="sel-categoria"></select></label>
+          <label>Fecha<input name="fecha" type="date"></label>
+          <label class="ancho">Descripción<input name="descripcion" maxlength="250"></label>
+          <button class="primario ancho">Guardar</button>
+        </form>
+      </details>
+      <div class="tarjeta"><h2>Últimos movimientos</h2><ul id="lista-movimientos" class="lista"></ul></div>
+    </section>
+
+    <!-- DEUDAS -->
+    <section id="vista-deudas" class="vista">
+      <div id="diag-deudas" class="tarjeta"></div>
+      <div class="tarjeta"><h2>Mis deudas</h2><ul id="lista-deudas" class="lista"></ul>
+        <details><summary>Agregar deuda</summary>
+          <form id="form-deuda" class="rejilla">
+            <label class="ancho">Nombre<input name="nombre" required placeholder="Tarjeta Visa"></label>
+            <label>Tipo<select name="tipo">
+              <option value="tarjeta">Tarjeta de crédito</option><option value="consumo">Libre inversión/consumo</option>
+              <option value="libranza">Libranza</option><option value="vehiculo">Vehículo</option>
+              <option value="hipotecario">Hipotecario</option><option value="educativo">Educativo</option>
+              <option value="informal">Informal (gota a gota)</option><option value="otro">Otro</option></select></label>
+            <label>Tasa E.A. (%)<input name="tasa_ea" inputmode="decimal" placeholder="28"></label>
+            <label>Saldo (COP)<input name="saldo" inputmode="numeric" required></label>
+            <label>Cuota mensual<input name="cuota_mensual" inputmode="numeric" required></label>
+            <button class="primario ancho">Agregar</button>
+          </form></details>
+      </div>
+      <div class="tarjeta"><h2>¿Cómo salir más rápido?</h2>
+        <form id="form-estrategia" class="fila">
+          <input name="extra" inputmode="numeric" placeholder="Pago extra al mes (COP)">
+          <button class="secundario">Simular</button></form>
+        <div id="res-estrategia"></div></div>
+    </section>
+
+    <!-- AHORRO -->
+    <section id="vista-ahorro" class="vista">
+      <div class="tarjeta"><h2>Mi perfil</h2>
+        <form id="form-perfil" class="rejilla">
+          <label>Ingreso mensual neto<input name="ingreso_mensual" inputmode="numeric"></label>
+          <label>Ahorro disponible<input name="ahorro_liquido" inputmode="numeric"></label>
+          <label class="ancho">Perfil de riesgo<select name="perfil_riesgo">
+            <option value="conservador">Conservador</option><option value="moderado">Moderado</option>
+            <option value="arriesgado">Arriesgado</option></select></label>
+          <button class="secundario ancho">Guardar perfil</button></form></div>
+      <div id="plan" class="tarjeta"></div>
+      <div class="tarjeta"><h2>Metas de ahorro</h2><ul id="lista-metas" class="lista"></ul>
+        <details><summary>Nueva meta</summary>
+          <form id="form-meta" class="rejilla">
+            <label class="ancho">Nombre<input name="nombre" required placeholder="Viaje, carro, estudio…"></label>
+            <label>Valor meta<input name="objetivo" inputmode="numeric" required></label>
+            <label>Fecha límite<input name="fecha_limite" type="date"></label>
+            <button class="primario ancho">Crear</button></form></details></div>
+    </section>
+  </main>
+
+  <nav id="pestanas" class="pestanas" hidden>
+    <button data-vista="inicio" class="activa"><span aria-hidden="true">◉</span>Inicio</button>
+    <button data-vista="registrar"><span aria-hidden="true">＋</span>Registrar</button>
+    <button data-vista="deudas"><span aria-hidden="true">≡</span>Deudas</button>
+    <button data-vista="ahorro"><span aria-hidden="true">↗</span>Ahorro</button>
+  </nav>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <div id="aviso" class="toast" role="status" hidden></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

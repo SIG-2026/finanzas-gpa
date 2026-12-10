@@ -1,0 +1,24 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "0.1.0",
+  "id": "{{APP_ID}}",
+  "developer": {
+    "name": "{{DESARROLLADOR}}",
+    "websiteUrl": "{{API_URL}}/",
+    "privacyUrl": "{{API_URL}}/",
+    "termsOfUseUrl": "{{API_URL}}/"
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "name": { "short": "Finanzas GPA", "full": "Finanzas GPA - asistente de finanzas personales" },
+  "description": {
+    "short": "Controla tus gastos y deudas desde Copilot.",
+    "full": "Registra gastos e ingresos por chat, recibe alertas de sobreendeudamiento y obtén un plan de ahorro e inversión diversificado (contenido educativo, COP)."
+  },
+  "accentColor": "#0F4A96",
+  "copilotAgents": {
+    "declarativeAgents": [ { "id": "finanzasGpaAgente", "file": "declarativeAgent.json" } ]
+  },
+  "permissions": ["identity"],
+  "validDomains": ["{{DOMINIO}}"]
+}

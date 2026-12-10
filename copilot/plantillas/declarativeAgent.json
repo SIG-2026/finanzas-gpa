@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.4/schema.json",
+  "version": "v1.4",
+  "name": "Finanzas GPA",
+  "description": "Tu asistente de finanzas personales: registra gastos por chat, te alerta de sobreendeudamiento y te propone un plan de ahorro e inversión diversificado (Colombia, COP).",
+  "instructions": "{{INSTRUCCIONES}}",
+  "conversation_starters": [
+    { "title": "Registrar un gasto", "text": "Registra 45.000 en mercado" },
+    { "title": "¿Cómo voy este mes?", "text": "¿Cuánto he gastado este mes y en qué?" },
+    { "title": "¿Estoy sobreendeudado?", "text": "¿Cómo está mi nivel de endeudamiento?" },
+    { "title": "Plan de ahorro", "text": "¿Cuánto puedo ahorrar y cómo lo invierto de forma diversificada?" },
+    { "title": "Salir de deudas", "text": "Si abono 300 mil extra al mes, ¿en cuánto tiempo salgo de mis deudas?" },
+    { "title": "Mis alertas", "text": "¿Tengo alguna alerta financiera?" }
+  ],
+  "actions": [
+    { "id": "finanzasGpaApi", "file": "ai-plugin.json" }
+  ]
+}
