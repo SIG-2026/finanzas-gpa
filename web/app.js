@@ -19,6 +19,7 @@ async function iniciarAuth() {
     $("#nombre-usuario").textContent = `${u} (modo local)`;
     return true;
   }
+  if (config.modo === "local") return iniciarCuentaLocal();
   await cargarScript("https://alcdn.msauth.net/browser/2.38.3/js/msal-browser.min.js");
   msal = new window.msal.PublicClientApplication({
     auth: { clientId: config.clientId, authority: `https://login.microsoftonline.com/${config.tenantId}`, redirectUri: location.origin + "/" },
@@ -37,6 +38,49 @@ async function iniciarAuth() {
   return true;
 }
 
+// Usuario y contraseña propios (AUTH_MODO=local)
+function iniciarCuentaLocal() {
+  const token = localStorage.getItem("token");
+  const usuario = localStorage.getItem("usuario");
+  const salir = () => { localStorage.removeItem("token"); localStorage.removeItem("usuario"); location.reload(); };
+  if (token && usuario) {
+    $("#nombre-usuario").textContent = usuario;
+    $("#btn-salir").hidden = false;
+    $("#btn-salir").onclick = salir;
+    return true;
+  }
+  let registro = false;
+  const pantalla = $("#pantalla-cuenta"); pantalla.hidden = false;
+  const pintar = () => {
+    $("#titulo-cuenta").textContent = registro ? "Crear cuenta" : "Ingresar";
+    $("#btn-cuenta").textContent = registro ? "Crear cuenta" : "Ingresar";
+    $("#btn-cambiar-modo").textContent = registro ? "¿Ya tienes cuenta? Ingresa" : "¿No tienes cuenta? Regístrate";
+    $("#campo-codigo").hidden = !(registro && config.registroConCodigo);
+    const clave = $("#form-cuenta").clave;
+    clave.minLength = registro ? 8 : 1;
+    clave.autocomplete = registro ? "new-password" : "current-password";
+    clave.placeholder = registro ? "Mínimo 8 caracteres" : "";
+  };
+  $("#btn-cambiar-modo").onclick = () => { registro = !registro; pintar(); };
+  $("#form-cuenta").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const d = datosForm(ev.target);
+    const cuerpo = { usuario: d.usuario, clave: d.clave, ...(registro && d.codigo ? { codigo: d.codigo } : {}) };
+    const r = await fetch(registro ? "/auth/registro" : "/auth/ingreso",
+      { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
+    const datos = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const det = datos.detail;
+      return aviso(typeof det === "string" ? det : "Revisa usuario (mín. 3 caracteres) y contraseña (mín. 8 al registrarte).");
+    }
+    localStorage.setItem("token", datos.token);
+    localStorage.setItem("usuario", datos.usuario);
+    location.reload();
+  };
+  pintar();
+  return false;
+}
+
 function cargarScript(src) {
   return new Promise((ok, mal) => {
     const s = document.createElement("script");
@@ -49,6 +93,8 @@ async function cabeceras() {
   const h = { "Content-Type": "application/json" };
   if (config.modo === "dev") {
     h["X-Usuario-Dev"] = localStorage.getItem("usuarioDev") || "demo";
+  } else if (config.modo === "local") {
+    h.Authorization = `Bearer ${localStorage.getItem("token")}`;
   } else {
     let t;
     try { t = await msal.acquireTokenSilent({ scopes: [config.scope], account: cuenta }); }
@@ -62,6 +108,9 @@ async function api(ruta, opciones = {}) {
   const r = await fetch(`/api${ruta}`, { ...opciones, headers: await cabeceras(),
     body: opciones.body ? JSON.stringify(opciones.body) : undefined });
   if (r.status === 204) return null;
+  if (r.status === 401 && config.modo === "local") {  // sesión vencida: volver a ingresar
+    localStorage.removeItem("token"); localStorage.removeItem("usuario"); location.reload();
+  }
   const datos = await r.json().catch(() => ({}));
   if (!r.ok) {
     const d = datos.detail;

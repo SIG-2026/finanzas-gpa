@@ -1,6 +1,8 @@
 """API REST de Finanzas GPA: la consumen la PWA y el agente de Microsoft 365 Copilot."""
+import hmac
 import os
 import re
+import secrets
 from datetime import date
 from pathlib import Path
 from typing import Iterator, Optional
@@ -18,7 +20,9 @@ from finanzas_core.endeudamiento import Diagnostico, ORDEN_NIVEL
 from finanzas_core.gastos import Resumen, rango_mes
 
 from . import esquemas as e
-from .auth import UsuarioActual, modo, usuario_actual
+from finanzas_core.modelos import Cuenta
+
+from .auth import LimiteIntentos, UsuarioActual, emitir_token, hash_clave, modo, usuario_actual, verificar_clave
 
 RAIZ = Path(__file__).resolve().parent.parent
 load_dotenv(RAIZ / ".env")
@@ -233,6 +237,46 @@ def eliminar_meta(meta_id: int, f: FinanzasGPA = Depends(finanzas)):
 app.include_router(api)
 
 
+# --------------------------------------------- inicio de sesión propio (AUTH_MODO=local)
+_intentos = LimiteIntentos()
+_HASH_FALSO = hash_clave(secrets.token_hex(8))  # iguala tiempos cuando el usuario no existe
+
+
+def _exigir_modo_local():
+    if modo() != "local":
+        raise HTTPException(404, "No disponible en este modo de autenticación")
+
+
+@app.post("/auth/registro", include_in_schema=False, status_code=201)
+def registrar_cuenta(datos: e.RegistroEntrada):
+    _exigir_modo_local()
+    codigo = os.environ.get("REGISTRO_CODIGO", "")
+    if codigo and not hmac.compare_digest(datos.codigo or "", codigo):
+        raise HTTPException(403, "Código de invitación incorrecto")
+    usuario = datos.usuario.strip().lower()
+    with _Sesion() as s:
+        if s.get(Cuenta, usuario):
+            raise HTTPException(409, "Ese usuario ya existe")
+        s.add(Cuenta(usuario=usuario, clave_hash=hash_clave(datos.clave)))
+        s.commit()
+    return {"token": emitir_token(usuario), "usuario": usuario}
+
+
+@app.post("/auth/ingreso", include_in_schema=False)
+def ingresar(datos: e.IngresoEntrada):
+    _exigir_modo_local()
+    usuario = datos.usuario.strip().lower()
+    if _intentos.bloqueado(usuario):
+        raise HTTPException(429, "Demasiados intentos. Espera 5 minutos.")
+    with _Sesion() as s:
+        cuenta = s.get(Cuenta, usuario)
+    if not verificar_clave(datos.clave, cuenta.clave_hash if cuenta else _HASH_FALSO) or not cuenta:
+        _intentos.fallo(usuario)
+        raise HTTPException(401, "Usuario o contraseña incorrectos")
+    _intentos.limpiar(usuario)
+    return {"token": emitir_token(usuario), "usuario": usuario}
+
+
 @app.exception_handler(NoEncontrado)
 def _no_encontrado(_, ex: NoEncontrado):
     from fastapi.responses import JSONResponse
@@ -251,6 +295,7 @@ def config_pwa():
     client_id = os.environ.get("ENTRA_CLIENT_ID", "")
     return {
         "modo": modo(),
+        "registroConCodigo": bool(os.environ.get("REGISTRO_CODIGO")),
         "clientId": os.environ.get("ENTRA_SPA_CLIENT_ID", client_id),
         "tenantId": os.environ.get("ENTRA_TENANT_ID", ""),
         "scope": os.environ.get("ENTRA_SCOPE", f"api://{client_id}/access_as_user" if client_id else ""),

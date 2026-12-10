@@ -123,6 +123,16 @@ class MetaSalida(BaseModel):
     ahorro_mensual_necesario: Optional[int]
 
 
+class IngresoEntrada(BaseModel):
+    usuario: str = Field(min_length=3, max_length=40, pattern=r"^[A-Za-z0-9._-]+$")
+    clave: str = Field(min_length=1, max_length=200)
+
+
+class RegistroEntrada(IngresoEntrada):
+    clave: str = Field(min_length=8, max_length=200, description="Mínimo 8 caracteres")
+    codigo: Optional[str] = Field(None, max_length=100, description="Código de invitación, si se exige")
+
+
 class AlertasSalida(BaseModel):
     nivel_general: Literal["verde", "amarillo", "rojo"]
     alertas: list[Alerta]

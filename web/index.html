@@ -23,6 +23,20 @@
     <button id="btn-entrar" class="primario">Iniciar sesión</button>
   </section>
 
+  <section id="pantalla-cuenta" class="login" hidden>
+    <div class="tarjeta">
+      <h2 id="titulo-cuenta">Ingresar</h2>
+      <form id="form-cuenta" class="rejilla">
+        <label class="ancho">Usuario<input name="usuario" autocomplete="username" required minlength="3" maxlength="40"
+          pattern="[A-Za-z0-9._\-]+" title="Letras, números, punto, guion o guion bajo"></label>
+        <label class="ancho">Contraseña<input name="clave" type="password" autocomplete="current-password" required></label>
+        <label class="ancho" id="campo-codigo" hidden>Código de invitación<input name="codigo" autocomplete="off"></label>
+        <button class="primario ancho" id="btn-cuenta">Ingresar</button>
+      </form>
+      <p class="nota" style="margin-top:.8rem"><button class="enlace" id="btn-cambiar-modo" type="button">¿No tienes cuenta? Regístrate</button></p>
+    </div>
+  </section>
+
   <main id="app" hidden>
     <!-- INICIO -->
     <section id="vista-inicio" class="vista activa">

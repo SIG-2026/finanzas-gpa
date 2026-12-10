@@ -1,0 +1,23 @@
+# Despliegue en Render (plan gratuito) con base PostgreSQL en Neon.
+# Render lee este archivo desde GitHub: New > Blueprint > repositorio finanzas-gpa.
+services:
+  - type: web
+    name: finanzas-gpa
+    runtime: python
+    plan: free
+    region: oregon
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips '*'
+    healthCheckPath: /salud
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: AUTH_MODO
+        value: local
+      - key: SECRET_KEY
+        generateValue: true          # Render crea una clave aleatoria
+      - key: DATABASE_URL
+        sync: false                  # pegar la cadena de conexión de Neon
+      - key: REGISTRO_CODIGO
+        sync: false                  # código que deben escribir quienes se registren

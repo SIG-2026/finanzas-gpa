@@ -42,7 +42,18 @@ with abrir("sqlite:///mis_finanzas.db", "yo") as f:
     print(f.plan_ahorro().pasos)
 ```
 
-## Publicar en la nube (una vez)
+## Publicar gratis en Render + Neon (sin Azure ni permisos de administrador)
+
+1. **Base de datos (Neon)**: crea una cuenta en https://neon.tech, un proyecto (región AWS US East/West) y copia la *connection string* (`postgresql://...?sslmode=require`).
+2. **App (Render)**: crea una cuenta en https://render.com entrando con GitHub → **New → Blueprint** → elige el repositorio `finanzas-gpa`. Render lee `render.yaml` y pide:
+   - `DATABASE_URL`: la cadena de Neon.
+   - `REGISTRO_CODIGO`: un código que solo darás a quienes quieras que se registren.
+3. Al terminar, la app queda en `https://finanzas-gpa-xxxx.onrender.com`. Ábrela en cualquier PC o celular, pulsa *Regístrate* y crea tu usuario (con el código).
+4. Cada `git push` a `main` vuelve a desplegar automáticamente.
+
+Plan gratuito: el servicio se duerme tras 15 min sin uso; el primer ingreso después tarda cerca de un minuto. En este modo (`AUTH_MODO=local`) Copilot no se conecta: Copilot requiere el modo `entra`.
+
+## Publicar en Azure con Microsoft 365 (una vez)
 
 1. **Registrar la app en Microsoft Entra ID** (portal.azure.com → Entra ID → Registros de aplicaciones → Nuevo):
    - Tipo de cuenta: solo este directorio.

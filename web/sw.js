@@ -1,6 +1,6 @@
 // Service worker: deja la app instalable y abre el "cascarón" sin conexión.
 // Los datos (/api) siempre van a la red: nunca se guardan finanzas en caché.
-const CACHE = "finanzas-gpa-v1";
+const CACHE = "finanzas-gpa-v2";
 const CASCARON = ["/", "/index.html", "/styles.css", "/app.js", "/manifest.webmanifest", "/iconos/icono-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -12,7 +12,7 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api") ||
+  if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api") || url.pathname.startsWith("/auth") ||
       url.pathname === "/config.json") return;
   // Red primero, caché como respaldo sin conexión.
   e.respondWith(fetch(e.request).then((r) => {

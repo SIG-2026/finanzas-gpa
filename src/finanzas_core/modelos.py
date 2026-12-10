@@ -44,6 +44,15 @@ class Usuario(Base):
     creado: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_ahora)
 
 
+class Cuenta(Base):
+    """Credenciales para el inicio de sesión propio (AUTH_MODO=local)."""
+    __tablename__ = "cuentas"
+
+    usuario: Mapped[str] = mapped_column(String(64), primary_key=True)  # en minúsculas
+    clave_hash: Mapped[str] = mapped_column(String(256))
+    creado: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_ahora)
+
+
 class Movimiento(Base):
     __tablename__ = "movimientos"
 
